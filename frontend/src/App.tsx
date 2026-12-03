@@ -1,21 +1,43 @@
 import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
+import type { User } from './graphql/users'
+import LoginForm from './users/LoginForm'
+import UserRegistrationForm from './users/UserRegistrationForm'
+import UserProfile from './users/UserProfile'
 import './App.css'
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [user, setUser] = useState<User | null>(() => {
+    const savedUser = localStorage.getItem('user')
+    return savedUser ? JSON.parse(savedUser) : null
+  })
+  const [showRegister, setShowRegister] = useState(false)
+
+  function handleLogin(user: User) {
+    localStorage.setItem('user', JSON.stringify(user))
+    setUser(user)
+  }
+
+  function handleLogout() {
+    localStorage.removeItem('user')
+    setUser(null)
+  }
+
+  if (user) {
+    return (
+      <section id="center">
+        <UserProfile userId={user._id} onLogout={handleLogout} />
+      </section>
+    )
+  }
 
   return (
-    <>
-      <section id="center">
+    <section id="center">
+      {showRegister ? <UserRegistrationForm /> : <LoginForm onLogin={handleLogin} />}
 
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+      <button className="link" onClick={() => setShowRegister(!showRegister)}>
+        {showRegister ? 'Already have an account? Login' : "Don't have an account? Register"}
+      </button>
+    </section>
   )
 }
 

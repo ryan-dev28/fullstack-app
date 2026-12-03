@@ -48,7 +48,7 @@ describe('UsersService', () => {
       userModel.create.mockResolvedValue(created);
 
       await expect(service.registerUser(input)).resolves.toBe(created);
-      expect(userModel.findOne).toHaveBeenCalledWith({ email: 'juan@example.com' });
+      expect(userModel.findOne).toHaveBeenCalledWith({ email: 'ryan@example.com' });
       expect(userModel.create).toHaveBeenCalledWith(input);
     });
 
@@ -92,7 +92,7 @@ describe('UsersService', () => {
   describe('login', () => {
     const storedUser = async () => ({
       _id: '507f1f77bcf86cd799439011',
-      email: 'juan@example.com',
+      email: 'ryan@example.com',
       password: await bcrypt.hash('password123', 4),
     });
 
@@ -101,7 +101,7 @@ describe('UsersService', () => {
       userModel.findOne.mockReturnValue(execResult(user));
 
       await expect(
-        service.login({ email: 'Juan@Example.com', password: 'password123' }),
+        service.login({ email: 'ryan@example.com', password: 'password123' }),
       ).resolves.toBe(user);
     });
 
@@ -109,7 +109,7 @@ describe('UsersService', () => {
       userModel.findOne.mockReturnValue(execResult(await storedUser()));
 
       await expect(
-        service.login({ email: 'juan@example.com', password: 'wrong-password' }),
+        service.login({ email: 'ryan@example.com', password: 'wrong-password' }),
       ).rejects.toBeInstanceOf(UnauthorizedException);
     });
 
