@@ -3,7 +3,6 @@ import { User } from './users.entity';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { CreateUserDto } from './dto/create-user.dto';
-import * as bcrypt from 'bcrypt';
 
 @Injectable()
 export class UsersService {
@@ -19,7 +18,6 @@ export class UsersService {
     }
 
     public async registerUser(createUserDto: CreateUserDto): Promise<User> {
-        const hashedPassword = await bcrypt.hash(createUserDto.password, 10);
         try {
             // check user existence
             const isExisting = await this.findUserByEmail(createUserDto.email);
@@ -32,7 +30,7 @@ export class UsersService {
                 firstName: createUserDto.firstName,
                 lastName: createUserDto.lastName,
                 email: createUserDto.email,
-                password: hashedPassword
+                password: createUserDto.password
             });
             return await newUser.save();
         } catch (error) {
