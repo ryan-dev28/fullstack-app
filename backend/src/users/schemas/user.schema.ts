@@ -10,15 +10,15 @@ export class User {
     _id!: string;
 
     @Field()
-    @Prop({ required: true })
+    @Prop({ required: true, trim: true })
     firstName!: string;
 
     @Field()
-    @Prop({ required: true })
+    @Prop({ required: true, trim: true })
     lastName!: string;
 
     @Field()
-    @Prop({ required: true, unique: true })
+    @Prop({ required: true, unique: true, lowercase: true, trim: true })
     email!: string;
 
     @Prop({ required: true })

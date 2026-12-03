@@ -1,28 +1,90 @@
 import { Test, TestingModule } from '@nestjs/testing';
+import { ConflictException } from '@nestjs/common';
 import { getModelToken } from '@nestjs/mongoose';
 import { UsersService } from './users.service';
-import { User } from './users.entity';
+import { User } from './schemas/user.schema';
+import { CreateUserInput } from './dto/create-user.input';
 
 jest.mock('@nestjs/graphql', () => {
   const noop = () => () => undefined;
   return { ObjectType: noop, InputType: noop, Field: noop, ID: String };
 });
 
+const execResult = (value: unknown) => ({ exec: jest.fn().mockResolvedValue(value) });
+
 describe('UsersService', () => {
   let service: UsersService;
+  const userModel = {
+    findOne: jest.fn(),
+    findById: jest.fn(),
+    create: jest.fn(),
+  };
+
+  const input: CreateUserInput = {
+    firstName: 'Juan',
+    lastName: 'Dela Cruz',
+    email: 'Juan@Example.com',
+    password: 'password123',
+  };
 
   beforeEach(async () => {
+    jest.resetAllMocks();
+
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         UsersService,
-        { provide: getModelToken(User.name), useValue: { findOne: jest.fn() } },
+        { provide: getModelToken(User.name), useValue: userModel },
       ],
     }).compile();
 
     service = module.get<UsersService>(UsersService);
   });
 
-  it('should be defined', () => {
-    expect(service).toBeDefined();
+  describe('registerUser', () => {
+    it('creates the user when the email is not taken', async () => {
+      const created = { _id: '1', ...input };
+      userModel.findOne.mockReturnValue(execResult(null));
+      userModel.create.mockResolvedValue(created);
+
+      await expect(service.registerUser(input)).resolves.toBe(created);
+      expect(userModel.findOne).toHaveBeenCalledWith({ email: 'juan@example.com' });
+      expect(userModel.create).toHaveBeenCalledWith(input);
+    });
+
+    it('throws ConflictException when the email already exists', async () => {
+      userModel.findOne.mockReturnValue(execResult({ _id: '1' }));
+
+      await expect(service.registerUser(input)).rejects.toBeInstanceOf(ConflictException);
+      expect(userModel.create).not.toHaveBeenCalled();
+    });
+
+    it('throws ConflictException on a duplicate key race', async () => {
+      userModel.findOne.mockReturnValue(execResult(null));
+      userModel.create.mockRejectedValue(Object.assign(new Error('E11000'), { code: 11000 }));
+
+      await expect(service.registerUser(input)).rejects.toBeInstanceOf(ConflictException);
+    });
+
+    it('rethrows unexpected errors', async () => {
+      const failure = new Error('connection lost');
+      userModel.findOne.mockReturnValue(execResult(null));
+      userModel.create.mockRejectedValue(failure);
+
+      await expect(service.registerUser(input)).rejects.toBe(failure);
+    });
+  });
+
+  describe('findUserById', () => {
+    it('returns null for an invalid id without querying', async () => {
+      await expect(service.findUserById('not-an-id')).resolves.toBeNull();
+      expect(userModel.findById).not.toHaveBeenCalled();
+    });
+
+    it('returns the user for a valid id', async () => {
+      const user = { _id: '507f1f77bcf86cd799439011' };
+      userModel.findById.mockReturnValue(execResult(user));
+
+      await expect(service.findUserById(user._id)).resolves.toBe(user);
+    });
   });
 });

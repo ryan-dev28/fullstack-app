@@ -1,41 +1,36 @@
-import { Injectable, BadRequestException } from '@nestjs/common';
-import { User } from './users.entity';
+import { ConflictException, Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
-import { CreateUserDto } from './dto/create-user.dto';
+import { isValidObjectId, Model } from 'mongoose';
+import { User } from './schemas/user.schema';
+import { CreateUserInput } from './dto/create-user.input';
+
+const DUPLICATE_KEY_ERROR = 11000;
 
 @Injectable()
 export class UsersService {
     constructor(@InjectModel(User.name) private readonly userModel: Model<User>) { }
 
-
-    public async findUserByEmail(email: string): Promise<User | null> {
-        try {
-            return await this.userModel.findOne({ email });
-        } catch (error) {
-            throw new Error(`Failed to find user by email: ${error}`);
-        }
+    public async findUserById(id: string): Promise<User | null> {
+        if (!isValidObjectId(id)) return null;
+        return this.userModel.findById(id).exec();
     }
 
-    public async registerUser(createUserDto: CreateUserDto): Promise<User> {
+    public async findUserByEmail(email: string): Promise<User | null> {
+        return this.userModel.findOne({ email: email.toLowerCase().trim() }).exec();
+    }
+
+    public async registerUser(input: CreateUserInput): Promise<User> {
+        if (await this.findUserByEmail(input.email)) {
+            throw new ConflictException('User with this email already exists');
+        }
+
         try {
-            // check user existence
-            const isExisting = await this.findUserByEmail(createUserDto.email);
-
-            if (isExisting) {
-                throw new BadRequestException('User with this email already exists');
-            }
-
-            const newUser = new this.userModel({
-                firstName: createUserDto.firstName,
-                lastName: createUserDto.lastName,
-                email: createUserDto.email,
-                password: createUserDto.password
-            });
-            return await newUser.save();
+            return await this.userModel.create(input);
         } catch (error) {
-            if (error instanceof BadRequestException) throw error;
-            throw new Error(`Failed to register user: ${error}`);
+            if ((error as { code?: number }).code === DUPLICATE_KEY_ERROR) {
+                throw new ConflictException('User with this email already exists');
+            }
+            throw error;
         }
     }
 }

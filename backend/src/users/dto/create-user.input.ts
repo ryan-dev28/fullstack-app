@@ -1,14 +1,18 @@
 import { Field, InputType } from '@nestjs/graphql';
-import { IsString, IsEmail } from 'class-validator';
+import { IsEmail, IsNotEmpty, IsString, MaxLength, MinLength } from 'class-validator';
 
 @InputType()
-export class CreateUserDto {
+export class CreateUserInput {
     @Field()
     @IsString()
+    @IsNotEmpty()
+    @MaxLength(50)
     firstName!: string;
 
     @Field()
     @IsString()
+    @IsNotEmpty()
+    @MaxLength(50)
     lastName!: string;
 
     @Field()
@@ -17,5 +21,7 @@ export class CreateUserDto {
 
     @Field()
     @IsString()
+    @MinLength(8)
+    @MaxLength(72)
     password!: string;
 }
