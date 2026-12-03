@@ -1,4 +1,6 @@
+import { UseGuards } from '@nestjs/common';
 import { Resolver, Query, Mutation, Args, ID } from '@nestjs/graphql';
+import { GqlThrottlerGuard } from '../common/guards/gql-throttler.guard';
 import { UsersService } from './users.service';
 import { User } from './schemas/user.schema';
 import { CreateUserInput } from './dto/create-user.input';
@@ -21,6 +23,7 @@ export class UsersResolver {
     }
 
     @Mutation(() => User)
+    @UseGuards(GqlThrottlerGuard)
     login(@Args('input') input: LoginInput): Promise<User> {
         return this.usersService.login(input);
     }

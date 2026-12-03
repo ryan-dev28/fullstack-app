@@ -3,6 +3,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
 import { GraphQLModule } from '@nestjs/graphql';
 import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
+import { ThrottlerModule } from '@nestjs/throttler';
 import { join } from 'path';
 import { UsersModule } from './users/users.module';
 
@@ -22,6 +23,11 @@ import { UsersModule } from './users/users.module';
           ? true
           : join(process.cwd(), 'src/schema.gql'),
       sortSchema: true,
+      context: ({ req, res }) => ({ req, res }),
+    }),
+    ThrottlerModule.forRoot({
+      throttlers: [{ ttl: 60000, limit: 5 }],
+      errorMessage: 'Too many login attempts. Please try again later.',
     }),
     UsersModule,
   ],
