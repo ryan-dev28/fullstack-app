@@ -1,6 +1,4 @@
-ARG NODE_VERSION=24-alpine
-
-FROM node:${NODE_VERSION} AS base
+FROM node:24-alpine AS base
 WORKDIR /app
 RUN apk add --no-cache python3 make g++
 
@@ -19,7 +17,7 @@ COPY package.json yarn.lock ./
 RUN --mount=type=cache,target=/usr/local/share/.cache/yarn \
     yarn install --frozen-lockfile --production
 
-FROM node:${NODE_VERSION} AS runtime
+FROM node:24-alpine AS runtime
 WORKDIR /app
 ENV NODE_ENV=production
 
