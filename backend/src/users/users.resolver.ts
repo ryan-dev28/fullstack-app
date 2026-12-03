@@ -3,6 +3,8 @@ import { UsersService } from './users.service';
 import { User } from './schemas/user.schema';
 import { CreateUserInput } from './dto/create-user.input';
 import { LoginInput } from './dto/login.input';
+import { UpdateUserInput } from './dto/update-user.input';
+import { ChangePasswordInput } from './dto/change-password.input';
 
 @Resolver(() => User)
 export class UsersResolver {
@@ -21,5 +23,21 @@ export class UsersResolver {
     @Mutation(() => User)
     login(@Args('input') input: LoginInput): Promise<User> {
         return this.usersService.login(input);
+    }
+
+    @Mutation(() => User)
+    updateUser(
+        @Args('id', { type: () => ID }) id: string,
+        @Args('input') input: UpdateUserInput,
+    ): Promise<User> {
+        return this.usersService.updateUser(id, input);
+    }
+
+    @Mutation(() => User)
+    changePassword(
+        @Args('id', { type: () => ID }) id: string,
+        @Args('input') input: ChangePasswordInput,
+    ): Promise<User> {
+        return this.usersService.changePassword(id, input);
     }
 }

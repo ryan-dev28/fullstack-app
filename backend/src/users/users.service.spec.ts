@@ -1,5 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { ConflictException, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, ConflictException, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { getModelToken } from '@nestjs/mongoose';
 import { UsersService } from './users.service';
@@ -119,6 +119,73 @@ describe('UsersService', () => {
       await expect(
         service.login({ email: 'nobody@example.com', password: 'password123' }),
       ).rejects.toBeInstanceOf(UnauthorizedException);
+    });
+  });
+
+  describe('updateUser', () => {
+    it('updates the first and last name', async () => {
+      const user = { _id: '507f1f77bcf86cd799439011', firstName: 'Juan', lastName: 'Dela Cruz', save: jest.fn() };
+      user.save.mockResolvedValue(user);
+      userModel.findById.mockReturnValue(execResult(user));
+
+      await service.updateUser(user._id, { firstName: 'Pedro', lastName: 'Penduko' });
+
+      expect(user.firstName).toBe('Pedro');
+      expect(user.lastName).toBe('Penduko');
+      expect(user.save).toHaveBeenCalled();
+    });
+
+    it('throws NotFoundException when the user does not exist', async () => {
+      userModel.findById.mockReturnValue(execResult(null));
+
+      await expect(
+        service.updateUser('507f1f77bcf86cd799439011', { firstName: 'A', lastName: 'B' }),
+      ).rejects.toBeInstanceOf(NotFoundException);
+    });
+
+    it('throws NotFoundException for an invalid id', async () => {
+      await expect(
+        service.updateUser('not-an-id', { firstName: 'A', lastName: 'B' }),
+      ).rejects.toBeInstanceOf(NotFoundException);
+      expect(userModel.findById).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('changePassword', () => {
+    const storedUser = async () => ({
+      _id: '507f1f77bcf86cd799439011',
+      password: await bcrypt.hash('password123', 4),
+      save: jest.fn().mockResolvedValue({}),
+    });
+
+    it('sets the new password when the current password is correct', async () => {
+      const user = await storedUser();
+      userModel.findById.mockReturnValue(execResult(user));
+
+      await service.changePassword(user._id, { currentPassword: 'password123', newPassword: 'newpassword123' });
+
+      expect(user.password).toBe('newpassword123');
+      expect(user.save).toHaveBeenCalled();
+    });
+
+    it('throws UnauthorizedException when the current password is wrong', async () => {
+      const user = await storedUser();
+      userModel.findById.mockReturnValue(execResult(user));
+
+      await expect(
+        service.changePassword(user._id, { currentPassword: 'wrong-password', newPassword: 'newpassword123' }),
+      ).rejects.toBeInstanceOf(UnauthorizedException);
+      expect(user.save).not.toHaveBeenCalled();
+    });
+
+    it('throws BadRequestException when the new password is the same', async () => {
+      const user = await storedUser();
+      userModel.findById.mockReturnValue(execResult(user));
+
+      await expect(
+        service.changePassword(user._id, { currentPassword: 'password123', newPassword: 'password123' }),
+      ).rejects.toBeInstanceOf(BadRequestException);
+      expect(user.save).not.toHaveBeenCalled();
     });
   });
 });

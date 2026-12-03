@@ -5,6 +5,8 @@ export type User = {
     firstName: string;
     lastName: string;
     email: string;
+    createdAt?: string;
+    updatedAt?: string;
 }
 
 export const CREATE_USER = gql`
@@ -36,6 +38,27 @@ export const GET_USER = gql`
             firstName
             lastName
             email
+            createdAt
+            updatedAt
+        }
+    }
+`;
+
+export const UPDATE_USER = gql`
+    mutation UpdateUser($id: ID!, $input: UpdateUserInput!) {
+        updateUser(id: $id, input: $input) {
+            _id
+            firstName
+            lastName
+            email
+        }
+    }
+`;
+
+export const CHANGE_PASSWORD = gql`
+    mutation ChangePassword($id: ID!, $input: ChangePasswordInput!) {
+        changePassword(id: $id, input: $input) {
+            _id
         }
     }
 `;

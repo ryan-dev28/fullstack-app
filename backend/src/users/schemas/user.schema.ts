@@ -23,6 +23,12 @@ export class User {
 
     @Prop({ required: true })
     password!: string;
+
+    @Field(() => Date)
+    createdAt!: Date;
+
+    @Field(() => Date)
+    updatedAt!: Date;
 }
 
 export type UserDocument = HydratedDocument<User>;

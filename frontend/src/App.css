@@ -60,3 +60,95 @@ button.link {
 .success {
   color: #16a34a;
 }
+.form input:disabled {
+  opacity: 0.6;
+}
+
+#center > button:not(.link) {
+  width: 100%;
+  max-width: 400px;
+}
+
+.profile-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 400px;
+  padding: 32px 24px;
+  box-sizing: border-box;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+}
+
+.profile-card h1 {
+  font-size: 28px;
+  letter-spacing: -0.5px;
+  margin: 0;
+}
+
+.avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 88px;
+  height: 88px;
+  margin-bottom: 16px;
+  border-radius: 50%;
+  background: var(--accent-bg);
+  border: 2px solid var(--accent-border);
+  color: var(--accent);
+  font-size: 32px;
+  font-weight: 600;
+}
+
+.greeting {
+  font-size: 15px;
+}
+
+.profile-email {
+  margin-top: 4px;
+  font-size: 15px;
+}
+
+.profile-details {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  width: 100%;
+  margin: 24px 0;
+  padding: 16px 0;
+  border-block: 1px solid var(--border);
+
+  div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  dt {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  dd {
+    margin: 0;
+    font-size: 15px;
+    color: var(--text-h);
+  }
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+button.secondary {
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--text-h);
+}
