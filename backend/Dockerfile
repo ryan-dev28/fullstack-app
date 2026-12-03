@@ -1,34 +1,32 @@
-# syntax=docker/dockerfile:1
-
 ARG NODE_VERSION=24-alpine
 
-# ---------- Base ----------
 FROM node:${NODE_VERSION} AS base
 WORKDIR /app
 RUN apk add --no-cache python3 make g++
 
-# ---------- Build ----------
+FROM base AS dev-deps
+COPY package.json yarn.lock ./
+RUN --mount=type=cache,target=/usr/local/share/.cache/yarn \
+    yarn install --frozen-lockfile
+
 FROM base AS build
-COPY package*.json ./
-RUN --mount=type=cache,target=/root/.npm npm ci
+COPY --from=dev-deps /app/node_modules ./node_modules
 COPY . .
-RUN npm run build
+RUN yarn build
 
-# ---------- Prod deps ----------
-FROM base AS deps
-COPY package*.json ./
-RUN --mount=type=cache,target=/root/.npm npm ci --omit=dev
+FROM base AS prod-deps
+COPY package.json yarn.lock ./
+RUN --mount=type=cache,target=/usr/local/share/.cache/yarn \
+    yarn install --frozen-lockfile --production
 
-# ---------- Runtime ----------
 FROM node:${NODE_VERSION} AS runtime
 WORKDIR /app
 ENV NODE_ENV=production
 
-# tini = proper PID 1 so SIGTERM reaches Node (graceful shutdown)
 RUN apk add --no-cache tini
 
-COPY --from=deps  --chown=node:node /app/node_modules ./node_modules
-COPY --from=build --chown=node:node /app/dist ./dist
+COPY --from=prod-deps --chown=node:node /app/node_modules ./node_modules
+COPY --from=build     --chown=node:node /app/dist ./dist
 COPY --chown=node:node package.json ./
 
 USER node
