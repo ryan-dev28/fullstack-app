@@ -1,8 +1,10 @@
-import { ConflictException, Injectable } from '@nestjs/common';
+import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { isValidObjectId, Model } from 'mongoose';
 import { User } from './schemas/user.schema';
 import { CreateUserInput } from './dto/create-user.input';
+import { LoginInput } from './dto/login.input';
+import * as bcrypt from 'bcrypt';
 
 const DUPLICATE_KEY_ERROR = 11000;
 
@@ -32,5 +34,16 @@ export class UsersService {
             }
             throw error;
         }
+    }
+
+    public async login(input: LoginInput): Promise<User> {
+        const user = await this.findUserByEmail(input.email);
+        const isValid = user && (await bcrypt.compare(input.password, user.password));
+
+        if (!user || !isValid) {
+            throw new UnauthorizedException('Invalid email or password');
+        }
+
+        return user;
     }
 }

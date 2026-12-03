@@ -1,5 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { ConflictException } from '@nestjs/common';
+import { ConflictException, UnauthorizedException } from '@nestjs/common';
+import * as bcrypt from 'bcrypt';
 import { getModelToken } from '@nestjs/mongoose';
 import { UsersService } from './users.service';
 import { User } from './schemas/user.schema';
@@ -85,6 +86,39 @@ describe('UsersService', () => {
       userModel.findById.mockReturnValue(execResult(user));
 
       await expect(service.findUserById(user._id)).resolves.toBe(user);
+    });
+  });
+
+  describe('login', () => {
+    const storedUser = async () => ({
+      _id: '507f1f77bcf86cd799439011',
+      email: 'juan@example.com',
+      password: await bcrypt.hash('password123', 4),
+    });
+
+    it('returns the user for valid credentials', async () => {
+      const user = await storedUser();
+      userModel.findOne.mockReturnValue(execResult(user));
+
+      await expect(
+        service.login({ email: 'Juan@Example.com', password: 'password123' }),
+      ).resolves.toBe(user);
+    });
+
+    it('throws UnauthorizedException for a wrong password', async () => {
+      userModel.findOne.mockReturnValue(execResult(await storedUser()));
+
+      await expect(
+        service.login({ email: 'juan@example.com', password: 'wrong-password' }),
+      ).rejects.toBeInstanceOf(UnauthorizedException);
+    });
+
+    it('throws UnauthorizedException for an unknown email', async () => {
+      userModel.findOne.mockReturnValue(execResult(null));
+
+      await expect(
+        service.login({ email: 'nobody@example.com', password: 'password123' }),
+      ).rejects.toBeInstanceOf(UnauthorizedException);
     });
   });
 });
