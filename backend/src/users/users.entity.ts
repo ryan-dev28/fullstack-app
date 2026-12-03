@@ -1,0 +1,29 @@
+import { ObjectType, Field, ID } from '@nestjs/graphql';
+import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
+import { HydratedDocument } from 'mongoose';
+
+@ObjectType()
+@Schema({ timestamps: true })
+export class User {
+    @Field(() => ID)
+    _id!: string;
+
+    @Field()
+    @Prop({ required: true })
+    firstName!: string;
+
+    @Field()
+    @Prop({ required: true })
+    lastName!: string;
+
+    @Field()
+    @Prop({ required: true, unique: true })
+    email!: string;
+
+    @Field()
+    @Prop({ required: true })
+    password!: string;
+}
+
+export type UserDocument = HydratedDocument<User>;
+export const UserSchema = SchemaFactory.createForClass(User);
