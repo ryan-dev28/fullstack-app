@@ -20,7 +20,6 @@ export class User {
     @Prop({ required: true, unique: true })
     email!: string;
 
-    @Field()
     @Prop({ required: true })
     password!: string;
 }

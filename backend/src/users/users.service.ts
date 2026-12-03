@@ -36,6 +36,7 @@ export class UsersService {
             });
             return await newUser.save();
         } catch (error) {
+            if (error instanceof BadRequestException) throw error;
             throw new Error(`Failed to register user: ${error}`);
         }
     }
