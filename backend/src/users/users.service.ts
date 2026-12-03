@@ -17,7 +17,7 @@ export class UsersService {
     public async findUserById(id: string): Promise<User | null> {
         if (!isValidObjectId(id)) {
             return null;
-        };
+        }
         return this.userModel.findById(id).exec();
     }
 

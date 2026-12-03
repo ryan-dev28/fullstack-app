@@ -24,7 +24,7 @@ describe('UsersService', () => {
   const input: CreateUserInput = {
     firstName: 'Juan',
     lastName: 'Dela Cruz',
-    email: 'Juan@Example.com',
+    email: 'ryan@Example.com',
     password: 'password123',
   };
 

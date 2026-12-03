@@ -9,8 +9,13 @@ import './App.css'
 
 function App() {
   const [user, setUser] = useState<User | null>(() => {
-    const savedUser = localStorage.getItem('user')
-    return savedUser ? JSON.parse(savedUser) : null
+    try {
+      const savedUser = localStorage.getItem('user')
+      return savedUser ? JSON.parse(savedUser) : null
+    } catch {
+      localStorage.removeItem('user')
+      return null
+    }
   })
   const [showRegister, setShowRegister] = useState(false)
   const [screen, setScreen] = useState<'profile' | 'edit' | 'password'>('profile')

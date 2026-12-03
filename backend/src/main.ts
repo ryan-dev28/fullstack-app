@@ -9,7 +9,7 @@ async function bootstrap() {
 
   app.enableCors({
     origin: config
-      .get<string>('CORS_ORIGIN', 'http://localhost:5173')
+      .get('CORS_ORIGIN', 'http://localhost:5173')
       .split(',')
       .map((origin) => origin.trim()),
     credentials: true,
@@ -26,6 +26,6 @@ async function bootstrap() {
         ),
     }),
   );
-  await app.listen(config.get<number>('PORT', 3000));
+  await app.listen(Number(config.get('PORT', 3000)));
 }
 bootstrap();
