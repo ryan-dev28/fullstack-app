@@ -59,13 +59,6 @@ describe('UsersService', () => {
       expect(userModel.create).not.toHaveBeenCalled();
     });
 
-    it('throws ConflictException on a duplicate key race', async () => {
-      userModel.findOne.mockReturnValue(execResult(null));
-      userModel.create.mockRejectedValue(Object.assign(new Error('E11000'), { code: 11000 }));
-
-      await expect(service.registerUser(input)).rejects.toBeInstanceOf(ConflictException);
-    });
-
     it('rethrows unexpected errors', async () => {
       const failure = new Error('connection lost');
       userModel.findOne.mockReturnValue(execResult(null));

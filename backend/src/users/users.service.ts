@@ -8,8 +8,6 @@ import { UpdateUserInput } from './dto/update-user.input';
 import { ChangePasswordInput } from './dto/change-password.input';
 import * as bcrypt from 'bcrypt';
 
-const DUPLICATE_KEY_ERROR = 11000;
-
 @Injectable()
 export class UsersService {
     constructor(@InjectModel(User.name) private readonly userModel: Model<User>) { }
@@ -30,14 +28,7 @@ export class UsersService {
             throw new ConflictException('User with this email already exists');
         }
 
-        try {
-            return await this.userModel.create(input);
-        } catch (error) {
-            if ((error as { code?: number }).code === DUPLICATE_KEY_ERROR) {
-                throw new ConflictException('User with this email already exists');
-            }
-            throw error;
-        }
+        return this.userModel.create(input);
     }
 
     public async login(input: LoginInput): Promise<User> {
