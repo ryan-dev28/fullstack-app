@@ -1,7 +1,5 @@
 # fullstack-app
 
-Full Stack App for Examination.
-
 A simple user account app where you can register, login, view your profile, edit your name and change your password.
 
 - Frontend: React + Vite + Apollo Client
